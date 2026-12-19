@@ -1,0 +1,129 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/player/rock_pickup.gd" id="2_pickup"]
+[ext_resource type="Script" path="res://scripts/player/combat_controller.gd" id="3_combat"]
+[ext_resource type="Script" path="res://scripts/player/trajectory_preview.gd" id="4_trajectory"]
+[ext_resource type="PackedScene" path="res://scenes/items/rock.tscn" id="5_rock"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.22, 0.52, 0.85, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+material = SubResource("StandardMaterial3D_body")
+radius = 0.4
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_visor"]
+albedo_color = Color(0.95, 0.8, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+material = SubResource("StandardMaterial3D_visor")
+size = Vector3(0.45, 0.18, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood"]
+albedo_color = Color(0.55, 0.34, 0.17, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_handle"]
+material = SubResource("StandardMaterial3D_wood")
+size = Vector3(0.06, 0.22, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fork"]
+material = SubResource("StandardMaterial3D_wood")
+size = Vector3(0.05, 0.22, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_band"]
+albedo_color = Color(0.9, 0.18, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_band"]
+material = SubResource("StandardMaterial3D_band")
+size = Vector3(0.22, 0.025, 0.025)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_cam"]
+radius = 0.2
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_pickup_detect"]
+radius = 1.35
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 17
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="BodyMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="VisorMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -0.35)
+mesh = SubResource("BoxMesh_visor")
+
+[node name="HandMarker" type="Marker3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.15, -0.45)
+
+[node name="MuzzleMarker" type="Marker3D" parent="Visuals/HandMarker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -0.22)
+
+[node name="SlingshotMesh" type="Node3D" parent="Visuals/HandMarker"]
+visible = false
+
+[node name="Handle" type="MeshInstance3D" parent="Visuals/HandMarker/SlingshotMesh"]
+mesh = SubResource("BoxMesh_handle")
+
+[node name="ForkLeft" type="MeshInstance3D" parent="Visuals/HandMarker/SlingshotMesh"]
+transform = Transform3D(0.906308, -0.422618, 0, 0.422618, 0.906308, 0, 0, 0, 1, -0.07, 0.17, 0)
+mesh = SubResource("BoxMesh_fork")
+
+[node name="ForkRight" type="MeshInstance3D" parent="Visuals/HandMarker/SlingshotMesh"]
+transform = Transform3D(0.906308, 0.422618, 0, -0.422618, 0.906308, 0, 0, 0, 1, 0.07, 0.17, 0)
+mesh = SubResource("BoxMesh_fork")
+
+[node name="Band" type="MeshInstance3D" parent="Visuals/HandMarker/SlingshotMesh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.02)
+mesh = SubResource("BoxMesh_band")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
+collision_mask = 1
+shape = SubResource("SphereShape3D_cam")
+spring_length = 4.5
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+current = true
+
+[node name="PickupDetector" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+script = ExtResource("2_pickup")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickupDetector"]
+shape = SubResource("SphereShape3D_pickup_detect")
+
+[node name="TrajectoryPreview" type="Node3D" parent="."]
+script = ExtResource("4_trajectory")
+
+[node name="CombatController" type="Node" parent="." node_paths=PackedStringArray("player", "rock_pickup", "muzzle_marker", "slingshot_visual", "slingshot_band", "trajectory_preview")]
+script = ExtResource("3_combat")
+player = NodePath("..")
+rock_pickup = NodePath("../PickupDetector")
+muzzle_marker = NodePath("../Visuals/HandMarker/MuzzleMarker")
+slingshot_visual = NodePath("../Visuals/HandMarker/SlingshotMesh")
+slingshot_band = NodePath("../Visuals/HandMarker/SlingshotMesh/Band")
+trajectory_preview = NodePath("../TrajectoryPreview")
+rock_scene = ExtResource("5_rock")
