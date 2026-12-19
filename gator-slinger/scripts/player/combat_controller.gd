@@ -47,16 +47,34 @@ var _band_rest_z: float = 0.02
 
 
 func _ready() -> void:
+	_resolve_fallback_references()
 	if slingshot_band != null:
 		_band_rest_z = slingshot_band.position.z
 	if player != null:
 		player.mouse_capture_changed.connect(_on_mouse_capture_changed)
+		player.died.connect(_cancel_actions)
 	_update_slingshot_visual()
 	call_deferred("_broadcast_initial_state")
 
 
+func _resolve_fallback_references() -> void:
+	var parent_node: Node = get_parent()
+	if player == null and parent_node is Player:
+		player = parent_node as Player
+	if rock_pickup == null and parent_node != null:
+		rock_pickup = parent_node.get_node_or_null("PickupDetector") as RockPickup
+	if trajectory_preview == null and parent_node != null:
+		trajectory_preview = parent_node.get_node_or_null("TrajectoryPreview") as TrajectoryPreview
+	if muzzle_marker == null and parent_node != null:
+		muzzle_marker = parent_node.get_node_or_null("Visuals/HandMarker/MuzzleMarker") as Marker3D
+	if slingshot_visual == null and parent_node != null:
+		slingshot_visual = parent_node.get_node_or_null("Visuals/HandMarker/SlingshotMesh") as Node3D
+	if slingshot_band == null and slingshot_visual != null:
+		slingshot_band = slingshot_visual.get_node_or_null("Band") as Node3D
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if player == null or player.is_dead or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 
 	if event.is_action_pressed("switch_mode"):
@@ -71,7 +89,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if player == null or player.is_dead or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+
 	if _is_charging:
+		# Safety fallback: if shoot button was released outside _unhandled_input, fire cleanly.
+		if not Input.is_action_pressed("shoot"):
+			_fire_current_mode()
+			if mode == Mode.HAND_THROW or not _is_aiming:
+				face_camera_changed.emit(false)
+			if mode == Mode.SLINGSHOT and not _is_aiming:
+				GameEvents.aim_state_changed.emit(false)
+			return
+
 		var charge_duration: float = hand_charge_time if mode == Mode.HAND_THROW else slingshot_charge_time
 		_charge_ratio = minf(_charge_ratio + delta / maxf(charge_duration, 0.05), 1.0)
 		GameEvents.charge_changed.emit(_charge_ratio, true)
@@ -92,6 +122,7 @@ func _handle_hand_throw_input(event: InputEvent) -> void:
 	if event.is_action_pressed("shoot"):
 		if rock_pickup == null or not rock_pickup.has_rocks():
 			_play_empty_sound()
+			GameEvents.hud_notice_requested.emit("No rocks! Pick up rocks in planters/parks [E]")
 			return
 		_start_charge()
 		face_camera_changed.emit(true)
@@ -104,14 +135,24 @@ func _handle_slingshot_input(event: InputEvent) -> void:
 	if event.is_action_pressed("aim"):
 		_set_aiming(true)
 	elif event.is_action_released("aim"):
-		_cancel_actions()
-	elif event.is_action_pressed("shoot") and _is_aiming:
+		# Only exit ADS zoom; do not cancel an active LMB pullback so shots are never eaten.
+		_set_aiming(false)
+		if _is_charging:
+			face_camera_changed.emit(true)
+			GameEvents.aim_state_changed.emit(true)
+	elif event.is_action_pressed("shoot"):
 		if rock_pickup == null or not rock_pickup.has_rocks():
 			_play_empty_sound()
+			GameEvents.hud_notice_requested.emit("No rocks! Pick up rocks in planters/parks [E]")
 			return
 		_start_charge()
+		face_camera_changed.emit(true)
+		GameEvents.aim_state_changed.emit(true)
 	elif event.is_action_released("shoot") and _is_charging:
 		_fire_current_mode()
+		if not _is_aiming:
+			face_camera_changed.emit(false)
+			GameEvents.aim_state_changed.emit(false)
 
 
 func _set_aiming(aiming: bool) -> void:
@@ -119,8 +160,8 @@ func _set_aiming(aiming: bool) -> void:
 		return
 	_is_aiming = aiming
 	aim_changed.emit(_is_aiming)
-	face_camera_changed.emit(_is_aiming)
-	GameEvents.aim_state_changed.emit(_is_aiming)
+	face_camera_changed.emit(_is_aiming or _is_charging)
+	GameEvents.aim_state_changed.emit(_is_aiming or _is_charging)
 
 
 func _start_charge() -> void:
@@ -144,6 +185,7 @@ func _cancel_actions() -> void:
 		_set_aiming(false)
 	else:
 		face_camera_changed.emit(false)
+		GameEvents.aim_state_changed.emit(false)
 	if trajectory_preview != null:
 		trajectory_preview.hide_trajectory()
 
@@ -156,6 +198,7 @@ func _fire_current_mode() -> void:
 		return
 	if not rock_pickup.consume_rock():
 		_play_empty_sound()
+		GameEvents.hud_notice_requested.emit("No rocks! Pick up rocks in planters/parks [E]")
 		return
 
 	var launch_velocity: Vector3 = _compute_launch_velocity(power)
@@ -169,6 +212,8 @@ func _fire_current_mode() -> void:
 		spawn_parent = player.get_parent()
 	spawn_parent.add_child(rock)
 	rock.global_position = muzzle_marker.global_position
+	if player.has_golden_rock():
+		rock.apply_golden_buff()
 	rock.launch(launch_velocity)
 
 	var shake: float = hand_shake_strength if mode == Mode.HAND_THROW else slingshot_shake_strength
@@ -217,7 +262,7 @@ func _update_trajectory_preview() -> void:
 		return
 
 	var should_show: bool = rock_pickup.has_rocks() and (
-		(mode == Mode.SLINGSHOT and _is_aiming)
+		(mode == Mode.SLINGSHOT and (_is_aiming or _is_charging))
 		or (mode == Mode.HAND_THROW and _is_charging)
 	)
 	if not should_show:
@@ -260,23 +305,26 @@ func _on_mouse_capture_changed(is_captured: bool) -> void:
 		_cancel_actions()
 
 
-# --- Audio Hooks (connect AudioStreamPlayer3D later) ---
+# --- Audio Hooks (wired to AudioManager autoload) ---
 
 func _play_mode_switch_sound() -> void:
-	pass
+	AudioManager.play_sfx("mode_switch", Vector3.ZERO, 0.05)
 
 
 func _play_draw_sound() -> void:
-	pass
+	if mode == Mode.SLINGSHOT and muzzle_marker != null:
+		AudioManager.play_sfx("slingshot_draw", muzzle_marker.global_position, 0.06)
 
 
 func _play_throw_sound() -> void:
-	pass
+	var pos: Vector3 = muzzle_marker.global_position if muzzle_marker != null else Vector3.ZERO
+	AudioManager.play_sfx("rock_throw", pos, 0.1)
 
 
 func _play_slingshot_fire_sound() -> void:
-	pass
+	var pos: Vector3 = muzzle_marker.global_position if muzzle_marker != null else Vector3.ZERO
+	AudioManager.play_sfx("slingshot_twang", pos, 0.08)
 
 
 func _play_empty_sound() -> void:
-	pass
+	AudioManager.play_sfx("empty_click", Vector3.ZERO, 0.04)

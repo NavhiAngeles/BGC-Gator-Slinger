@@ -1,0 +1,29 @@
+BGC Gator Slinger — 3D & UI Asset Credits
+=========================================
+
+All 3D models sourced via Poly Pizza (https://poly.pizza):
+
+Characters & Enemies
+- Casual Character (casual_kid.glb) — Quaternius (CC0 Public Domain)
+- Black Caiman (black_caiman.glb) — Poly by Google (CC-BY 3.0)
+- Bowtie (bowtie.glb) — jeremy (CC-BY 3.0)
+
+Buildings & Skyline
+- Skyscrapers & Large Buildings (skyscraper_a/b/c/e/f.glb) — Kenney (CC0 Public Domain)
+- Skyscraper & Apartment (skyscraper_d.glb, apartment.glb) — Poly by Google (CC-BY 3.0)
+- City Building with Roof Garden (building_roof_garden.glb) — Anonymous (CC-BY 3.0)
+
+Trees & Landscaping
+- Palm Trees, Bushes & Hedges (palm_tree.glb, palm_tree_2.glb, bush.glb, bushes.glb, hedge.glb) — Quaternius (CC0 Public Domain)
+- Queen Palm Tree (queen_palm.glb) — Poly by Google (CC-BY 3.0)
+- Street Tree (street_tree.glb) — Marc Solà (CC-BY 3.0)
+
+Vehicles
+- Taxi, Sedans, SUV (taxi.glb, sedan_a.glb, sedan_b.glb, suv.glb) — Quaternius (CC0 Public Domain)
+
+Jail, Urban Props & Weapons
+- Iron Fence, Traffic Light, Fire Hydrant (iron_fence.glb, traffic_light.glb, fire_hydrant.glb) — Kay Lousberg (CC0 Public Domain)
+- Bus Stop (bus_stop.glb) — Zsky (CC0 Public Domain)
+- Bench, Street Light, Trash Container, Rock (bench.glb, street_light.glb, trash_bin.glb, rock.glb) — Quaternius (CC0 Public Domain)
+- Fountain (fountain.glb) — Poly by Google (CC-BY 3.0)
+- Slingshot (slingshot.glb) — Jarlan Perez (CC-BY 3.0)

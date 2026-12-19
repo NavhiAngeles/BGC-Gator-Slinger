@@ -1,89 +1,21 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/gator.gd" id="1_gator"]
 [ext_resource type="Script" path="res://scripts/enemies/hurtbox.gd" id="2_hurtbox"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/black_caiman.glb" id="3_caiman"]
+[ext_resource type="PackedScene" path="res://assets/models/props/bowtie.glb" id="4_bowtie"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body_col"]
-size = Vector3(1.0, 0.85, 3.3)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_skin"]
-albedo_color = Color(0.22, 0.56, 0.28, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ridge"]
-albedo_color = Color(0.14, 0.38, 0.19, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_belly"]
-albedo_color = Color(0.7, 0.8, 0.46, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eye"]
-albedo_color = Color(0.96, 0.96, 0.96, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pupil"]
-albedo_color = Color(0.08, 0.08, 0.08, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bowtie"]
-albedo_color = Color(0.96, 0.14, 0.34, 1)
-roughness = 0.45
-
-[sub_resource type="BoxMesh" id="BoxMesh_torso"]
-material = SubResource("StandardMaterial3D_skin")
-size = Vector3(0.85, 0.45, 1.7)
-
-[sub_resource type="BoxMesh" id="BoxMesh_belly"]
-material = SubResource("StandardMaterial3D_belly")
-size = Vector3(0.75, 0.14, 1.55)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ridge"]
-material = SubResource("StandardMaterial3D_ridge")
-size = Vector3(0.18, 0.12, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_tail_base"]
-material = SubResource("StandardMaterial3D_skin")
-size = Vector3(0.52, 0.32, 0.95)
-
-[sub_resource type="BoxMesh" id="BoxMesh_tail_tip"]
-material = SubResource("StandardMaterial3D_skin")
-size = Vector3(0.26, 0.2, 0.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_head"]
-material = SubResource("StandardMaterial3D_skin")
-size = Vector3(0.68, 0.36, 0.58)
-
-[sub_resource type="BoxMesh" id="BoxMesh_snout"]
-material = SubResource("StandardMaterial3D_skin")
-size = Vector3(0.48, 0.24, 0.78)
-
-[sub_resource type="BoxMesh" id="BoxMesh_leg"]
-material = SubResource("StandardMaterial3D_skin")
-size = Vector3(0.22, 0.38, 0.24)
-
-[sub_resource type="SphereMesh" id="SphereMesh_eye"]
-material = SubResource("StandardMaterial3D_eye")
-radius = 0.09
-height = 0.18
-
-[sub_resource type="SphereMesh" id="SphereMesh_pupil"]
-material = SubResource("StandardMaterial3D_pupil")
-radius = 0.045
-height = 0.09
-
-[sub_resource type="PrismMesh" id="PrismMesh_bow_wing"]
-material = SubResource("StandardMaterial3D_bowtie")
-size = Vector3(0.22, 0.24, 0.08)
-
-[sub_resource type="SphereMesh" id="SphereMesh_bow_knot"]
-material = SubResource("StandardMaterial3D_bowtie")
-radius = 0.075
-height = 0.15
+size = Vector3(1.0, 0.78, 3.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
-size = Vector3(1.15, 0.75, 3.0)
+size = Vector3(1.15, 0.76, 3.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_head_hurtbox"]
-size = Vector3(0.88, 0.68, 1.4)
+size = Vector3(0.84, 0.65, 1.1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_capture"]
+radius = 1.65
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
 bg_color = Color(0.12, 0.12, 0.14, 0.85)
@@ -110,92 +42,17 @@ collision_mask = 19
 script = ExtResource("1_gator")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, -0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, -0.15)
 shape = SubResource("BoxShape3D_body_col")
 
 [node name="ModelPivot" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 
-[node name="BodyMesh" type="MeshInstance3D" parent="ModelPivot"]
-mesh = SubResource("BoxMesh_torso")
+[node name="AlligatorModel" parent="ModelPivot" instance=ExtResource("3_caiman")]
+transform = Transform3D(-0.22, 0, 0, 0, 0.22, 0, 0, 0, -0.22, 0, -0.45, 0)
 
-[node name="BellyMesh" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
-mesh = SubResource("BoxMesh_belly")
-
-[node name="Ridge1" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -0.45)
-mesh = SubResource("BoxMesh_ridge")
-
-[node name="Ridge2" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.05)
-mesh = SubResource("BoxMesh_ridge")
-
-[node name="Ridge3" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.55)
-mesh = SubResource("BoxMesh_ridge")
-
-[node name="TailBase" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 1.25)
-mesh = SubResource("BoxMesh_tail_base")
-
-[node name="TailTip" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 2.05)
-mesh = SubResource("BoxMesh_tail_tip")
-
-[node name="Head" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -1.08)
-mesh = SubResource("BoxMesh_head")
-
-[node name="Snout" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -1.68)
-mesh = SubResource("BoxMesh_snout")
-
-[node name="EyeLeft" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.27, -1.06)
-mesh = SubResource("SphereMesh_eye")
-
-[node name="PupilLeft" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.28, -1.13)
-mesh = SubResource("SphereMesh_pupil")
-
-[node name="EyeRight" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.27, -1.06)
-mesh = SubResource("SphereMesh_eye")
-
-[node name="PupilRight" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.28, -1.13)
-mesh = SubResource("SphereMesh_pupil")
-
-[node name="LegFL" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48, -0.26, -0.52)
-mesh = SubResource("BoxMesh_leg")
-
-[node name="LegFR" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, -0.26, -0.52)
-mesh = SubResource("BoxMesh_leg")
-
-[node name="LegBL" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48, -0.26, 0.52)
-mesh = SubResource("BoxMesh_leg")
-
-[node name="LegBR" type="MeshInstance3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, -0.26, 0.52)
-mesh = SubResource("BoxMesh_leg")
-
-[node name="BowTie" type="Node3D" parent="ModelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, -0.87)
-
-[node name="BowKnot" type="MeshInstance3D" parent="ModelPivot/BowTie"]
-mesh = SubResource("SphereMesh_bow_knot")
-
-[node name="BowLeft" type="MeshInstance3D" parent="ModelPivot/BowTie"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.14, 0, 0)
-mesh = SubResource("PrismMesh_bow_wing")
-
-[node name="BowRight" type="MeshInstance3D" parent="ModelPivot/BowTie"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.14, 0, 0)
-mesh = SubResource("PrismMesh_bow_wing")
+[node name="BowTie" parent="ModelPivot" instance=ExtResource("4_bowtie")]
+transform = Transform3D(0.055, 0, 0, 0, 0.055, 0, 0, 0, 0.055, 0, -0.26, -1.26)
 
 [node name="HurtBox" type="Area3D" parent="."]
 collision_layer = 32
@@ -204,7 +61,7 @@ monitoring = false
 script = ExtResource("2_hurtbox")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.72)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.5)
 shape = SubResource("BoxShape3D_hurtbox")
 
 [node name="HeadHurtBox" type="Area3D" parent="."]
@@ -216,11 +73,11 @@ is_headshot = true
 damage_multiplier = 2.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HeadHurtBox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, -1.48)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, -1.55)
 shape = SubResource("BoxShape3D_head_hurtbox")
 
 [node name="HealthBarAnchor" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -0.5)
 
 [node name="SubViewport" type="SubViewport" parent="HealthBarAnchor"]
 transparent_bg = true
@@ -265,3 +122,23 @@ show_percentage = false
 [node name="HealthBarSprite" type="Sprite3D" parent="HealthBarAnchor"]
 pixel_size = 0.008
 billboard = 1
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.8
+target_desired_distance = 0.9
+path_max_distance = 2.0
+
+[node name="LineOfSightRay" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, -0.8)
+target_position = Vector3(0, 0, -15)
+collision_mask = 3
+
+[node name="CaptureArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CaptureArea"]
+shape = SubResource("SphereShape3D_capture")

@@ -11,18 +11,29 @@ config_version=5
 [application]
 
 config/name="Gator Slinger"
-run/main_scene="res://scenes/test_level.tscn"
+run/main_scene="res://ui/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
 GameEvents="*res://scripts/autoload/game_events.gd"
+SaveManager="*res://scripts/autoload/save_manager.gd"
+DisplayManager="*res://scripts/autoload/display_manager.gd"
+AudioManager="*res://scenes/systems/audio_manager.tscn"
 
 [display]
 
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/resizable=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/stretch/scale_mode="fractional"
+
+[gui]
+
+theme/custom="res://resources/themes/bgc_ui_theme.tres"
 
 [input]
 

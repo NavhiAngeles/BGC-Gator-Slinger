@@ -1,26 +1,24 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/items/rock.gd" id="1_rock"]
+[ext_resource type="PackedScene" path="res://assets/models/props/rock.glb" id="2_rock_model"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_body"]
 radius = 0.22
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rock"]
-albedo_color = Color(0.52, 0.49, 0.45, 1)
-roughness = 0.95
-
-[sub_resource type="SphereMesh" id="SphereMesh_rock"]
-material = SubResource("StandardMaterial3D_rock")
-radius = 0.22
-height = 0.44
-radial_segments = 6
-rings = 3
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_pickup"]
 radius = 1.2
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_hit"]
 radius = 0.28
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_indicator"]
+shading_mode = 0
+albedo_color = Color(1, 0.9, 0.28, 1)
+
+[sub_resource type="PrismMesh" id="PrismMesh_arrow"]
+material = SubResource("StandardMaterial3D_indicator")
+size = Vector3(0.16, 0.18, 0.16)
 
 [node name="Rock" type="RigidBody3D"]
 collision_layer = 4
@@ -33,9 +31,10 @@ script = ExtResource("1_rock")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("SphereShape3D_body")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.18, 0, 0, 0, 0.82, 0, 0, 0, 0.94, 0, 0, 0)
-mesh = SubResource("SphereMesh_rock")
+[node name="RockVisual" type="Node3D" parent="."]
+
+[node name="RockModel" parent="RockVisual" instance=ExtResource("2_rock_model")]
+transform = Transform3D(0.68, 0, 0, 0, 0.68, 0, 0, 0, 0.68, 0, -0.18, 0)
 
 [node name="PickupArea" type="Area3D" parent="."]
 collision_layer = 8
@@ -53,3 +52,21 @@ monitorable = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HitDetector"]
 shape = SubResource("SphereShape3D_hit")
+
+[node name="PickupIndicator" type="Node3D" parent="."]
+top_level = true
+visible = false
+
+[node name="IndicatorLabel" type="Label3D" parent="PickupIndicator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.94, 0.35, 1)
+text = "[E] Pick Up"
+font_size = 34
+outline_size = 10
+
+[node name="ArrowMesh" type="MeshInstance3D" parent="PickupIndicator"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("PrismMesh_arrow")

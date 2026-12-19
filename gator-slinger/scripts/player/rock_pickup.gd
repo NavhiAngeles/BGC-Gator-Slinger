@@ -5,15 +5,23 @@ signal rock_count_changed(current: int, max_count: int)
 signal nearby_rock_changed(has_nearby: bool, is_full: bool)
 
 @export var max_rocks: int = 10
+@export var starting_rocks: int = 10
 
 var rock_count: int = 0
 var _nearby_rocks: Array[Rock] = []
+var _highlighted_rock: Rock = null
 
 
 func _ready() -> void:
+	rock_count = clampi(starting_rocks, 0, max_rocks)
 	area_entered.connect(_on_area_entered)
 	area_exited.connect(_on_area_exited)
+	GameEvents.wave_started.connect(_on_wave_started)
 	call_deferred("_broadcast_state")
+
+
+func _process(_delta: float) -> void:
+	_update_highlight()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -34,6 +42,25 @@ func consume_rock() -> bool:
 	return true
 
 
+func add_rocks(amount: int) -> int:
+	if amount <= 0:
+		return 0
+	var before: int = rock_count
+	rock_count = mini(rock_count + amount, max_rocks)
+	var gained: int = rock_count - before
+	_emit_rock_count()
+	_update_prompt()
+	if gained > 0:
+		GameEvents.rock_picked_up.emit(gained)
+	return gained
+
+
+func refill_rocks() -> void:
+	rock_count = max_rocks
+	_emit_rock_count()
+	_update_prompt()
+
+
 func try_pickup_nearest() -> bool:
 	_prune_invalid_rocks()
 	if _nearby_rocks.is_empty() or rock_count >= max_rocks:
@@ -45,12 +72,21 @@ func try_pickup_nearest() -> bool:
 		_update_prompt()
 		return false
 
+	if _highlighted_rock == closest:
+		_highlighted_rock = null
+
 	_nearby_rocks.erase(closest)
 	closest.collect()
 	rock_count += 1
+	AudioManager.play_sfx("rock_pickup", global_position, 0.1)
 	_emit_rock_count()
 	_update_prompt()
+	GameEvents.rock_picked_up.emit(1)
 	return true
+
+
+func _on_wave_started(_wave: int, _total_gators: int) -> void:
+	refill_rocks()
 
 
 func _broadcast_state() -> void:
@@ -69,6 +105,19 @@ func _update_prompt() -> void:
 	var is_full: bool = rock_count >= max_rocks
 	nearby_rock_changed.emit(has_nearby, is_full)
 	GameEvents.pickup_prompt_changed.emit(has_nearby, is_full)
+	_update_highlight()
+
+
+func _update_highlight() -> void:
+	_prune_invalid_rocks()
+	var next_target: Rock = _get_closest_rock()
+	var is_full: bool = rock_count >= max_rocks
+	if _highlighted_rock != next_target:
+		if is_instance_valid(_highlighted_rock):
+			_highlighted_rock.set_highlighted(false)
+		_highlighted_rock = next_target
+	if is_instance_valid(_highlighted_rock):
+		_highlighted_rock.set_highlighted(true, is_full)
 
 
 func _prune_invalid_rocks() -> void:
@@ -99,5 +148,8 @@ func _on_area_entered(area: Area3D) -> void:
 func _on_area_exited(area: Area3D) -> void:
 	var rock: Rock = area.get_parent() as Rock
 	if rock != null:
+		if rock == _highlighted_rock:
+			rock.set_highlighted(false)
+			_highlighted_rock = null
 		_nearby_rocks.erase(rock)
 		_update_prompt()

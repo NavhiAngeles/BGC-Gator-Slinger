@@ -1,0 +1,161 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/gator_jail.gd" id="1_jail"]
+[ext_resource type="PackedScene" path="res://assets/models/props/iron_fence.glb" id="2_iron_fence"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cage_col"]
+size = Vector3(7.0, 3.1, 5.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.42, 0.44, 0.47, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(7.1, 0.18, 5.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pillar"]
+albedo_color = Color(0.28, 0.3, 0.34, 1)
+metallic = 0.35
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
+material = SubResource("StandardMaterial3D_pillar")
+size = Vector3(0.38, 3.0, 0.38)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iron"]
+albedo_color = Color(0.14, 0.16, 0.19, 1)
+metallic = 0.72
+roughness = 0.42
+
+[sub_resource type="BoxMesh" id="BoxMesh_header"]
+material = SubResource("StandardMaterial3D_iron")
+size = Vector3(7.15, 0.24, 5.55)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_warning"]
+albedo_color = Color(0.98, 0.76, 0.14, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.95, 0.7, 0.1, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_warning"]
+material = SubResource("StandardMaterial3D_warning")
+size = Vector3(7.22, 0.14, 5.62)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof_bar"]
+material = SubResource("StandardMaterial3D_iron")
+size = Vector3(0.1, 0.1, 5.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dropoff"]
+size = Vector3(5.6, 2.2, 2.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_zone"]
+transparency = 1
+albedo_color = Color(0.95, 0.78, 0.18, 0.24)
+emission_enabled = true
+emission = Color(0.25, 0.95, 0.45, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_zone_pad"]
+material = SubResource("StandardMaterial3D_zone")
+size = Vector3(5.4, 0.04, 2.2)
+
+[node name="GatorJail" type="Node3D" groups=["gator_jail"]]
+script = ExtResource("1_jail")
+
+[node name="CageCollider" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CageCollider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+shape = SubResource("BoxShape3D_cage_col")
+
+[node name="FloorMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+mesh = SubResource("BoxMesh_floor")
+
+[node name="HeaderMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.94, 0)
+mesh = SubResource("BoxMesh_header")
+
+[node name="WarningTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+mesh = SubResource("BoxMesh_warning")
+
+[node name="CornerPillars" type="Node3D" parent="."]
+
+[node name="PillarNW" type="MeshInstance3D" parent="CornerPillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.45, 1.5, -2.65)
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="PillarNE" type="MeshInstance3D" parent="CornerPillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, 1.5, -2.65)
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="PillarSW" type="MeshInstance3D" parent="CornerPillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.45, 1.5, 2.65)
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="PillarSE" type="MeshInstance3D" parent="CornerPillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, 1.5, 2.65)
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="FenceWalls" type="Node3D" parent="."]
+
+[node name="FrontFence" parent="FenceWalls" instance=ExtResource("2_iron_fence")]
+transform = Transform3D(1.72, 0, 0, 0, 1.42, 0, 0, 0, 1.2, 0, 0.14, 2.65)
+
+[node name="BackFence" parent="FenceWalls" instance=ExtResource("2_iron_fence")]
+transform = Transform3D(1.72, 0, 0, 0, 1.42, 0, 0, 0, 1.2, 0, 0.14, -2.65)
+
+[node name="LeftFence" parent="FenceWalls" instance=ExtResource("2_iron_fence")]
+transform = Transform3D(0, 0, 1.2, 0, 1.42, 0, -1.32, 0, 0, -3.45, 0.14, 0)
+
+[node name="RightFence" parent="FenceWalls" instance=ExtResource("2_iron_fence")]
+transform = Transform3D(0, 0, 1.2, 0, 1.42, 0, -1.32, 0, 0, 3.45, 0.14, 0)
+
+[node name="RoofBar1" type="MeshInstance3D" parent="FenceWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 2.9, 0)
+mesh = SubResource("BoxMesh_roof_bar")
+
+[node name="RoofBar2" type="MeshInstance3D" parent="FenceWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.9, 0)
+mesh = SubResource("BoxMesh_roof_bar")
+
+[node name="RoofBar3" type="MeshInstance3D" parent="FenceWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 2.9, 0)
+mesh = SubResource("BoxMesh_roof_bar")
+
+[node name="RoofBar4" type="MeshInstance3D" parent="FenceWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 2.9, 0)
+mesh = SubResource("BoxMesh_roof_bar")
+
+[node name="Inmates" type="Node3D" parent="."]
+
+[node name="JailLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
+light_color = Color(1, 0.95, 0.82, 1)
+light_energy = 2.0
+omni_range = 9.0
+omni_attenuation = 1.35
+
+[node name="SignLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 0)
+billboard = 1
+modulate = Color(1, 0.88, 0.25, 1)
+text = "GATOR JAIL\n0 Captured"
+font_size = 54
+outline_size = 14
+
+[node name="DropOffZone" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 3.85)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DropOffZone"]
+shape = SubResource("BoxShape3D_dropoff")
+
+[node name="ZonePad" type="MeshInstance3D" parent="DropOffZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.86, 0)
+mesh = SubResource("BoxMesh_zone_pad")
